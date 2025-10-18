@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIONHUNTER - LDC Study Planner</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* All your existing CSS styles remain the same */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #9333ea;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light-bg: #f8fafc;
+            --dark-bg: #1f2937;
+            --card-bg: #ffffff;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .dark-mode {
+            --light-bg: #111827;
+            --card-bg: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+        }
+
+        .smooth-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--card-bg);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .nav-section {
+            padding: 20px;
+        }
+
+        .nav-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: rgba(79, 70, 229, 0.15);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 0;
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: var(--sidebar-width);
+            }
+            
+            .sidebar-toggle {
+                display: none;
+            }
+        }
+
+        /* Header */
+        .header {
+            padding: 16px 24px;
+            background: var(--card-bg);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-right: 16px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .sidebar-toggle:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* User Profile */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: rgba(79, 70, 229, 0.05);
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            padding: 20px 24px 0;
+        }
+
+        .card-body {
+            padding: 20px 24px;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-title i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid #e5e7eb;
+        }
+
+        .btn-secondary:hover {
+            background: #f9fafb;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .progress-inner {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            transition: width 0.5s ease;
+        }
+
+        /* Countdown */
+        .countdown-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+            flex-direction: column;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .countdown-title {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            background: linear-gradient(to right, #e53e3e, #ed8936, #ecc94b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @media (min-width: 768px) {
+            .countdown-title {
+                font-size: 4rem;
+            }
+        }
+
+        .scary-text {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            max-width: 800px;
+            line-height: 1.6;
+            font-weight: 300;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        @media (min-width: 768px) {
+            .scary-text {
+                font-size: 1.5rem;
+            }
+        }
+
+        .scary-text:nth-child(2) { animation-delay: 0.5s; }
+        .scary-text:nth-child(3) { animation-delay: 1s; }
+        .scary-text:nth-child(4) { animation-delay: 1.5s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .enter-button {
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            background: linear-gradient(to right, #e53e3e, #ed8936);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s ease 2s forwards;
+            transition: all 0.3s ease;
+        }
+
+        .enter-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(229, 62, 62, 0.3);
+        }
+
+        /* Content Sections */
+        .content-section {
+            padding: 24px;
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            gap: 24px;
+        }
+
+        .grid-cols-1 {
+            grid-template-columns: 1fr;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        @media (max-width: 1024px) {
+            .grid-cols-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid-cols-2, .grid-cols-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            text-align: center;
+            padding: 24px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Study Sessions */
+        .study-session {
+            border-left: 4px solid;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .study-session:hover {
+            transform: translateX(5px);
+        }
+
+        .session-urgent {
+            border-left-color: #ef4444 !important;
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .session-today {
+            border-left-color: #10b981 !important;
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .session-upcoming {
+            border-left-color: #f59e0b !important;
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        /* Telegram Integration */
+        .telegram-config {
+            background: linear-gradient(135deg, #0088cc, #34b7f1);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .telegram-config h3 {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .telegram-connection {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .connection-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-connected {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+
+        .status-disconnected {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .sync-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .syncing {
+            color: #f59e0b;
+        }
+
+        .synced {
+            color: #10b981;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .time-inputs {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .time-input {
+            flex: 1;
+        }
+
+        .time-separator {
+            font-weight: bold;
+            color: var(--text-secondary);
+        }
+
+        /* Utilities */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-4 {
+            margin-bottom: 24px;
+        }
+
+        .mb-6 {
+            margin-bottom: 32px;
+        }
+
+        .mt-4 {
+            margin-top: 24px;
+        }
+
+        .p-4 {
+            padding: 24px;
+        }
+
+        .p-6 {
+            padding: 32px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Enhanced Subject Display */
+        .subject-container {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .subject-category {
+            margin-bottom: 32px;
+        }
+
+        .subject-category-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .category-progress {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .subject-card-enhanced {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .subject-card-enhanced:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .subject-card-header {
+            padding: 16px 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .subject-card-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+        }
+
+        .subject-card-progress {
+            font-size: 0.875rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .subject-card-body {
+            padding: 20px;
+        }
+
+        .subject-topic-list {
+            list-style: none;
+        }
+
+        .subject-topic-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .subject-topic-item:last-child {
+            border-bottom: none;
+        }
+
+        .subject-topic-checkbox {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+        }
+
+        .subject-topic-label {
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            flex: 1;
+        }
+
+        .subject-topic-checkbox:checked + .subject-topic-label {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        /* Color schemes for subject cards */
+        .bg-civil {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        }
+
+        .bg-criminal {
+            background: linear-gradient(135deg, #dc2626, #ec4899);
+        }
+
+        .bg-family {
+            background: linear-gradient(135deg, #059669, #0d9488);
+        }
+
+        .bg-corporate {
+            background: linear-gradient(135deg, #7c3aed, #9333ea);
+        }
+
+        .bg-land {
+            background: linear-gradient(135deg, #d97706, #ea580c);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--card-bg);
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-action-btn:hover {
+            background: #f9fafb;
+            transform: translateY(-2px);
+        }
+
+        .quick-action-btn i {
+            color: var(--primary);
+        }
+
+        /* Countdown Display Styles */
+        .countdown-display {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 20px 0;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+        }
+
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .countdown-item {
+            text-align: center;
+            padding: 20px 10px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .countdown-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .countdown-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .scare-text {
+            font-size: 1.2rem;
+            color: var(--danger);
+            font-weight: 600;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        /* Study Plan Improvements */
+        .topic-selector {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            background: var(--card-bg);
+        }
+
+        .topic-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .topic-checkbox {
+            margin-right: 10px;
+        }
+
+        .topic-label {
+            font-size: 0.9rem;
+        }
+
+        .view-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: var(--card-bg);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .view-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .timetable {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .timetable th, .timetable td {
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .timetable th {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .timetable td {
+            background: var(--card-bg);
+        }
+
+        .session-block {
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+        }
+
+        .session-civil {
+            background: rgba(79, 70, 229, 0.1);
+            border-left: 4px solid #4f46e5;
+        }
+
+        .session-criminal {
+            background: rgba(220, 38, 38, 0.1);
+            border-left: 4px solid #dc2626;
+        }
+
+        .session-family {
+            background: rgba(5, 150, 105, 0.1);
+            border-left: 4px solid #059669;
+        }
+
+        .session-corporate {
+            background: rgba(124, 58, 237, 0.1);
+            border-left: 4px solid #7c3aed;
+        }
+
+        .session-land {
+            background: rgba(217, 119, 6, 0.1);
+            border-left: 4px solid #d97706;
+        }
+
+        .calendar-view {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day {
+            min-height: 100px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 8px;
+            background: var(--card-bg);
+        }
+
+        .calendar-day-header {
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .list-view {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-radius: 8px;
+            background: var(--card-bg);
+            border-left: 4px solid var(--primary);
+        }
+
+        .list-item-date {
+            font-weight: 600;
+            min-width: 120px;
+        }
+
+        .list-item-content {
+            flex: 1;
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Dashboard Account Section */
+        .dashboard-account {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .dashboard-user-info {
+            flex: 1;
+        }
+
+        .dashboard-user-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .dashboard-user-email {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 768px) {
+            .countdown-display {
+                font-size: 1.8rem;
+            }
+            
+            .countdown-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .countdown-value {
+                font-size: 2rem;
+            }
+
+            .dashboard-account {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .countdown-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="smooth-transition">
+    <!-- Countdown Screen -->
+    <div id="countdownScreen" class="countdown-container">
+        <h1 class="countdown-title">COUNTDOWN</h1>
+        <p class="scary-text">⏳ Time is slipping through your fingers...</p>
+        <p class="scary-text">🔥 Every moment you waste brings failure closer</p>
+        <p class="scary-text">😱 The exams are coming whether you're ready or not</p>
+        <p class="scary-text">💀 Only the prepared will survive this challenge</p>
+        <div id="initialCountdown" class="countdown-display">Loading countdown...</div>
+        <button id="enterAppBtn" class="enter-button">
+            ENTER TO PREPARE <i class="fas fa-arrow-right ml-2"></i>
+        </button>
+    </div>
+
+    <!-- Main Application -->
+    <div id="appContainer" class="app-container hidden">
+        <!-- Sidebar Overlay -->
+        <div id="sidebarOverlay" class="overlay"></div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">LIONHUNTER</div>
+                <div class="sidebar-subtitle">LDC Study Planner</div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-title">Navigation</div>
+                <div class="nav-list">
+                    <a href="#" class="nav-item active" data-section="dashboard">
+                        <i class="fas fa-tachometer-alt nav-icon"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="study-plan">
+                        <i class="fas fa-calendar-alt nav-icon"></i>
+                        <span>Study Plan</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="subjects">
+                        <i class="fas fa-book-open nav-icon"></i>
+                        <span>Subjects</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-title">Account</div>
+                <div class="nav-list">
+                    <a href="#" class="nav-item" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt nav-icon"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button id="sidebarToggle" class="sidebar-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="pageTitle" class="page-title">Dashboard</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div id="syncStatus" class="sync-indicator hidden">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>Last sync: Never</span>
+                    </div>
+                    <button id="toggleDark" class="btn btn-secondary">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="user-profile" onclick="switchSection('dashboard')">
+                        <div class="user-avatar">JD</div>
+                        <div class="user-info">
+                            <div class="user-name">John Doe</div>
+                            <div class="user-role">LDC Student</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <!-- User Account Info -->
+                <div class="dashboard-account mb-6">
+                    <div class="dashboard-avatar">JD</div>
+                    <div class="dashboard-user-info">
+                        <div class="dashboard-user-name">John Doe</div>
+                        <div class="dashboard-user-email">john.doe@ldc.ac.ug • LDC/2023/001</div>
+                    </div>
+                    <div class="account-stats">
+                        <div class="account-stat">
+                            <div class="account-stat-value">25</div>
+                            <div class="account-stat-label">Subjects</div>
+                        </div>
+                        <div class="account-stat">
+                            <div class="account-stat-value">0</div>
+                            <div class="account-stat-label">Completed</div>
+                        </div>
+                        <div class="account-stat">
+                            <div class="account-stat-value">0%</div>
+                            <div class="account-stat-label">Progress</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Telegram Connection Status -->
+                <div class="telegram-config">
+                    <h3><i class="fab fa-telegram"></i> Telegram Integration</h3>
+                    <p>Your study data is automatically synced with Telegram for backup and access across devices.</p>
+                    <div class="telegram-connection">
+                        <div id="connectionStatus" class="connection-status status-disconnected">
+                            <i class="fas fa-unlink mr-1"></i> Not Connected
+                        </div>
+                        <button id="connectTelegram" class="btn btn-primary">
+                            <i class="fab fa-telegram mr-2"></i>Connect Telegram
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Countdown Section -->
+                <div class="card mb-6">
+                    <div class="card-body text-center">
+                        <h2 class="card-title">
+                            <i class="fas fa-clock"></i>Time Remaining Until Exams
+                        </h2>
+                        <div class="countdown-grid">
+                            <div class="countdown-item">
+                                <div id="days" class="countdown-value">0</div>
+                                <div class="countdown-label">Days</div>
+                            </div>
+                            <div class="countdown-item">
+                                <div id="hours" class="countdown-value">0</div>
+                                <div class="countdown-label">Hours</div>
+                            </div>
+                            <div class="countdown-item">
+                                <div id="minutes" class="countdown-value">0</div>
+                                <div class="countdown-label">Minutes</div>
+                            </div>
+                            <div class="countdown-item">
+                                <div id="seconds" class="countdown-value">0</div>
+                                <div class="countdown-label">Seconds</div>
+                            </div>
+                        </div>
+                        <p id="scareText" class="scare-text">💼 Only the prepared will pass!</p>
+                    </div>
+                </div>
+
+                <!-- Overall Progress & Statistics -->
+                <div class="grid grid-cols-2 mb-6">
+                    <!-- Overall Progress -->
+                    <div class="card">
+                        <div class="card-body">
+                            <h2 class="card-title">
+                                <i class="fas fa-chart-line"></i>Overall Progress
+                            </h2>
+                            <div class="progress-bar mb-2">
+                                <div id="progressBar" class="progress-inner" style="width:0%;"></div>
+                            </div>
+                            <p id="progressText" class="text-center">0/25 Subjects (0%) Completed</p>
+                        </div>
+                    </div>
+
+                    <!-- Study Statistics -->
+                    <div class="card">
+                        <div class="card-body">
+                            <h2 class="card-title">
+                                <i class="fas fa-chart-pie"></i>Study Statistics
+                            </h2>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="stat-card bg-blue-50">
+                                    <div class="stat-value text-blue-600">0</div>
+                                    <div class="stat-label">Completed</div>
+                                </div>
+                                <div class="stat-card bg-green-50">
+                                    <div class="stat-value text-green-600">25</div>
+                                    <div class="stat-label">Remaining</div>
+                                </div>
+                                <div class="stat-card bg-purple-50">
+                                    <div class="stat-value text-purple-600">0</div>
+                                    <div class="stat-label">Sessions</div>
+                                </div>
+                                <div class="stat-card bg-orange-50">
+                                    <div class="stat-value text-orange-600">0%</div>
+                                    <div class="stat-label">Progress</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Focus & Upcoming Sessions -->
+                <div class="grid grid-cols-2 gap-6">
+                    <!-- Today's Focus -->
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="card-title">Today's Focus</h3>
+                                <span class="text-sm text-gray-500" id="todayDate"></span>
+                            </div>
+                            <div id="todaysSessions">
+                                <div class="text-center py-8 text-gray-500">
+                                    <i class="fas fa-calendar-plus text-4xl mb-3 opacity-50"></i>
+                                    <p>No study sessions scheduled for today</p>
+                                    <button class="btn btn-primary mt-4" onclick="switchSection('study-plan')">
+                                        Plan Your Study
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Sessions -->
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="card-title">Upcoming Sessions</h3>
+                            <div id="upcomingSessions">
+                                <div class="text-center py-4 text-gray-500">
+                                    <i class="fas fa-calendar-week text-2xl mb-2 opacity-50"></i>
+                                    <p>No upcoming study sessions</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Study Plan Section -->
+            <section id="study-plan" class="content-section">
+                <div class="card mb-6">
+                    <div class="card-body">
+                        <h2 class="card-title">
+                            <i class="fas fa-calendar-plus"></i>Study Plan Generator
+                        </h2>
+                        
+                        <div class="grid grid-cols-2 gap-6 mb-6">
+                            <div class="form-group">
+                                <label class="form-label">Select Date</label>
+                                <input id="manualDate" type="date" class="form-control">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Study Time</label>
+                                <div class="time-inputs">
+                                    <input id="startTime" type="time" class="form-control time-input" value="09:00">
+                                    <span class="time-separator">to</span>
+                                    <input id="endTime" type="time" class="form-control time-input" value="11:00">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mb-6">
+                            <label class="form-label">Select Subjects & Topics</label>
+                            <div class="topic-selector" id="topicSelector">
+                                <!-- Topics will be populated here -->
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-4">
+                            <button id="addToPlan" class="btn btn-primary flex-1">
+                                <i class="fas fa-plus mr-2"></i>Add to Plan
+                            </button>
+                            <button id="generateSchedule" class="btn btn-success">
+                                <i class="fas fa-magic mr-2"></i>Generate Schedule
+                            </button>
+                            <button id="clearPlanBtn" class="btn btn-danger">
+                                <i class="fas fa-trash mr-2"></i>Clear Plan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View Controls -->
+                <div class="card mb-6">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="fas fa-calendar-alt"></i>Schedule Views
+                        </h3>
+                        <div class="view-controls">
+                            <button class="view-btn active" data-view="weekly">Weekly View</button>
+                            <button class="view-btn" data-view="calendar">Calendar View</button>
+                            <button class="view-btn" data-view="list">List View</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generated Plan -->
+                <div id="planSection" class="card">
+                    <div class="card-body">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="card-title">
+                                <i class="fas fa-calendar-alt"></i>Your Study Schedule
+                            </h3>
+                            <div class="flex items-center space-x-4">
+                                <span id="planStats" class="text-sm text-gray-500">0 days, 0 sessions</span>
+                                <button id="syncToTelegram" class="btn btn-success">
+                                    <i class="fab fa-telegram mr-2"></i>Sync to Telegram
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Weekly View -->
+                        <div id="weeklyView" class="schedule-view">
+                            <table class="timetable">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Monday</th>
+                                        <th>Tuesday</th>
+                                        <th>Wednesday</th>
+                                        <th>Thursday</th>
+                                        <th>Friday</th>
+                                        <th>Saturday</th>
+                                        <th>Sunday</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="timetableBody">
+                                    <!-- Timetable will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Calendar View -->
+                        <div id="calendarView" class="schedule-view hidden">
+                            <div class="calendar-view" id="calendarContainer">
+                                <!-- Calendar will be populated here -->
+                            </div>
+                        </div>
+                        
+                        <!-- List View -->
+                        <div id="listView" class="schedule-view hidden">
+                            <div class="list-view" id="listContainer">
+                                <!-- List will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Subjects Section -->
+            <section id="subjects" class="content-section">
+                <div class="mb-6">
+                    <h2 class="page-title">Your Subjects</h2>
+                    <p class="card-subtitle">Track your progress across all LDC subjects</p>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions mb-6">
+                    <button class="quick-action-btn" id="markAllComplete">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Mark All Complete</span>
+                    </button>
+                    <button class="quick-action-btn" id="resetProgress">
+                        <i class="fas fa-undo"></i>
+                        <span>Reset Progress</span>
+                    </button>
+                    <button class="quick-action-btn" id="backupToTelegram">
+                        <i class="fab fa-telegram"></i>
+                        <span>Backup to Telegram</span>
+                    </button>
+                </div>
+
+                <!-- Subjects Container -->
+                <div class="subject-container">
+                    <!-- Civil Proceedings -->
+                    <div class="subject-category">
+                        <h3 class="subject-category-title">
+                            <span>Civil Proceedings</span>
+                            <span class="category-progress" id="civilProgress">0/5 topics</span>
+                        </h3>
+                        <div class="subject-grid">
+                            <div class="subject-card-enhanced">
+                                <div class="subject-card-header bg-civil">
+                                    <div class="subject-card-title">Civil Proceedings I</div>
+                                    <div class="subject-card-progress">0/3</div>
+                                </div>
+                                <div class="subject-card-body">
+                                    <ul class="subject-topic-list">
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="civil1">
+                                            <label for="civil1" class="subject-topic-label">Pleadings</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="civil2">
+                                            <label for="civil2" class="subject-topic-label">Interlocutory Applications</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="civil3">
+                                            <label for="civil3" class="subject-topic-label">Trials</label>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="subject-card-enhanced">
+                                <div class="subject-card-header bg-civil">
+                                    <div class="subject-card-title">Civil Proceedings II</div>
+                                    <div class="subject-card-progress">0/2</div>
+                                </div>
+                                <div class="subject-card-body">
+                                    <ul class="subject-topic-list">
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="civil4">
+                                            <label for="civil4" class="subject-topic-label">Judgment & Appeals</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="civil5">
+                                            <label for="civil5" class="subject-topic-label">Execution of Decrees</label>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Criminal Proceedings -->
+                    <div class="subject-category">
+                        <h3 class="subject-category-title">
+                            <span>Criminal Proceedings</span>
+                            <span class="category-progress" id="criminalProgress">0/5 topics</span>
+                        </h3>
+                        <div class="subject-grid">
+                            <div class="subject-card-enhanced">
+                                <div class="subject-card-header bg-criminal">
+                                    <div class="subject-card-title">Criminal Proceedings I</div>
+                                    <div class="subject-card-progress">0/3</div>
+                                </div>
+                                <div class="subject-card-body">
+                                    <ul class="subject-topic-list">
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="criminal1">
+                                            <label for="criminal1" class="subject-topic-label">Jurisdiction</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="criminal2">
+                                            <label for="criminal2" class="subject-topic-label">Charge & Information</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="criminal3">
+                                            <label for="criminal3" class="subject-topic-label">Bail & Remand</label>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="subject-card-enhanced">
+                                <div class="subject-card-header bg-criminal">
+                                    <div class="subject-card-title">Criminal Proceedings II</div>
+                                    <div class="subject-card-progress">0/2</div>
+                                </div>
+                                <div class="subject-card-body">
+                                    <ul class="subject-topic-list">
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="criminal4">
+                                            <label for="criminal4" class="subject-topic-label">Trial Process</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="criminal5">
+                                            <label for="criminal5" class="subject-topic-label">Sentencing & Appeals</label>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Family Law Practice -->
+                    <div class="subject-category">
+                        <h3 class="subject-category-title">
+                            <span>Family Law Practice</span>
+                            <span class="category-progress" id="familyProgress">0/5 topics</span>
+                        </h3>
+                        <div class="subject-grid">
+                            <div class="subject-card-enhanced">
+                                <div class="subject-card-header bg-family">
+                                    <div class="subject-card-title">Family Law Practice I</div>
+                                    <div class="subject-card-progress">0/3</div>
+                                </div>
+                                <div class="subject-card-body">
+                                    <ul class="subject-topic-list">
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="family1">
+                                            <label for="family1" class="subject-topic-label">Marriage & Divorce</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="family2">
+                                            <label for="family2" class="subject-topic-label">Custody & Maintenance</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="family3">
+                                            <label for="family3" class="subject-topic-label">Adoption & Guardianship</label>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="subject-card-enhanced">
+                                <div class="subject-card-header bg-family">
+                                    <div class="subject-card-title">Family Law Practice II</div>
+                                    <div class="subject-card-progress">0/2</div>
+                                </div>
+                                <div class="subject-card-body">
+                                    <ul class="subject-topic-list">
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="family4">
+                                            <label for="family4" class="subject-topic-label">Matrimonial Property</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="family5">
+                                            <label for="family5" class="subject-topic-label">Domestic Violence</label>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Corporate & Commercial Practice -->
+                    <div class="subject-category">
+                        <h3 class="subject-category-title">
+                            <span>Corporate & Commercial Practice</span>
+                            <span class="category-progress" id="corporateProgress">0/5 topics</span>
+                        </h3>
+                        <div class="subject-grid">
+                            <div class="subject-card-enhanced">
+                                <div class="subject-card-header bg-corporate">
+                                    <div class="subject-card-title">Corporate & Commercial Practice I</div>
+                                    <div class="subject-card-progress">0/3</div>
+                                </div>
+                                <div class="subject-card-body">
+                                    <ul class="subject-topic-list">
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="corporate1">
+                                            <label for="corporate1" class="subject-topic-label">Company Formation</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="corporate2">
+                                            <label for="corporate2" class="subject-topic-label">Contracts</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="corporate3">
+                                            <label for="corporate3" class="subject-topic-label">Insolvency</label>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="subject-card-enhanced">
+                                <div class="subject-card-header bg-corporate">
+                                    <div class="subject-card-title">Corporate & Commercial Practice II</div>
+                                    <div class="subject-card-progress">0/2</div>
+                                </div>
+                                <div class="subject-card-body">
+                                    <ul class="subject-topic-list">
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="corporate4">
+                                            <label for="corporate4" class="subject-topic-label">Mergers & Acquisitions</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="corporate5">
+                                            <label for="corporate5" class="subject-topic-label">Taxation</label>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Land Practice -->
+                    <div class="subject-category">
+                        <h3 class="subject-category-title">
+                            <span>Land Practice</span>
+                            <span class="category-progress" id="landProgress">0/5 topics</span>
+                        </h3>
+                        <div class="subject-grid">
+                            <div class="subject-card-enhanced">
+                                <div class="subject-card-header bg-land">
+                                    <div class="subject-card-title">Land Practice I</div>
+                                    <div class="subject-card-progress">0/3</div>
+                                </div>
+                                <div class="subject-card-body">
+                                    <ul class="subject-topic-list">
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="land1">
+                                            <label for="land1" class="subject-topic-label">Land Registration</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="land2">
+                                            <label for="land2" class="subject-topic-label">Conveyancing</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="land3">
+                                            <label for="land3" class="subject-topic-label">Mortgages</label>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="subject-card-enhanced">
+                                <div class="subject-card-header bg-land">
+                                    <div class="subject-card-title">Land Practice II</div>
+                                    <div class="subject-card-progress">0/2</div>
+                                </div>
+                                <div class="subject-card-body">
+                                    <ul class="subject-topic-list">
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="land4">
+                                            <label for="land4" class="subject-topic-label">Leases</label>
+                                        </li>
+                                        <li class="subject-topic-item">
+                                            <input type="checkbox" class="subject-topic-checkbox" id="land5">
+                                            <label for="land5" class="subject-topic-label">Dispute Resolution</label>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize the app
+            initApp();
+            
+            // Set up event listeners
+            document.getElementById('enterAppBtn').addEventListener('click', showApp);
+            document.getElementById('sidebarToggle').addEventListener('click', toggleSidebar);
+            document.getElementById('sidebarOverlay').addEventListener('click', toggleSidebar);
+            document.getElementById('toggleDark').addEventListener('click', toggleDarkMode);
+            document.getElementById('connectTelegram').addEventListener('click', connectTelegram);
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                if (item.id !== 'logoutBtn') {
+                    item.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        switchSection(this.getAttribute('data-section'));
+                    });
+                }
+            });
+            
+            // Study plan actions
+            document.getElementById('addToPlan').addEventListener('click', addToPlan);
+            document.getElementById('generateSchedule').addEventListener('click', generateSchedule);
+            document.getElementById('clearPlanBtn').addEventListener('click', clearStudyPlan);
+            document.getElementById('syncToTelegram').addEventListener('click', syncToTelegram);
+            
+            // View controls
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    switchView(this.getAttribute('data-view'));
+                });
+            });
+            
+            // Subject checkboxes
+            document.querySelectorAll('.subject-topic-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', updateProgress);
+            });
+            
+            // Quick actions in subjects section
+            document.getElementById('markAllComplete').addEventListener('click', markAllComplete);
+            document.getElementById('resetProgress').addEventListener('click', resetProgress);
+            document.getElementById('backupToTelegram').addEventListener('click', syncToTelegram);
+        });
+
+        function initApp() {
+            // Set default date to today
+            document.getElementById("manualDate").valueAsDate = new Date();
+            
+            // Populate subjects dropdown
+            populateSubjects();
+            populateTopicSelector();
+            
+            // Update UI elements
+            updateCountdown();
+            updateProgress();
+            updateTodayAndUpcomingSessions();
+            
+            // Set up countdown interval
+            setInterval(updateCountdown, 1000);
+            
+            // Check for saved dark mode preference
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('toggleDark').innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        }
+
+        function showApp() {
+            console.log("Enter button clicked - showing main app");
+            document.getElementById('countdownScreen').classList.add('hidden');
+            document.getElementById('appContainer').classList.remove('hidden');
+        }
+
+        function toggleSidebar() {
+            document.querySelector('.sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('open');
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const button = document.getElementById('toggleDark');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                button.innerHTML = '<i class="fas fa-sun"></i>';
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                button.innerHTML = '<i class="fas fa-moon"></i>';
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+
+        function switchSection(sectionId) {
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-section="${sectionId}"]`).classList.add('active');
+            
+            // Update page title
+            const titles = {
+                'dashboard': 'Dashboard',
+                'study-plan': 'Study Plan',
+                'subjects': 'Subjects'
+            };
+            document.getElementById('pageTitle').textContent = titles[sectionId] || 'Dashboard';
+            
+            // Show section
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Close sidebar on mobile
+            if (window.innerWidth < 1024) {
+                toggleSidebar();
+            }
+        }
+
+        function switchView(viewType) {
+            // Update active view button
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-view="${viewType}"]`).classList.add('active');
+            
+            // Show selected view
+            document.querySelectorAll('.schedule-view').forEach(view => {
+                view.classList.add('hidden');
+            });
+            
+            if (viewType === 'weekly') {
+                document.getElementById('weeklyView').classList.remove('hidden');
+                generateWeeklyView();
+            } else if (viewType === 'calendar') {
+                document.getElementById('calendarView').classList.remove('hidden');
+                generateCalendarView();
+            } else if (viewType === 'list') {
+                document.getElementById('listView').classList.remove('hidden');
+                generateListView();
+            }
+        }
+
+        function updateCountdown() {
+            // Set the deadline to December 7, 2025 at midday (12:00 PM)
+            const deadline = new Date('December 7, 2025 12:00:00').getTime();
+            const now = new Date().getTime();
+            const diff = deadline - now;
+            
+            if (diff <= 0) {
+                // If the deadline has passed
+                document.getElementById('days').textContent = '0';
+                document.getElementById('hours').textContent = '0';
+                document.getElementById('minutes').textContent = '0';
+                document.getElementById('seconds').textContent = '0';
+                
+                // Update the initial countdown screen
+                if (document.getElementById('initialCountdown')) {
+                    document.getElementById('initialCountdown').textContent = 'EXAMS HAVE BEGUN!';
+                }
+                
+                // Update the dashboard countdown
+                document.getElementById('scareText').textContent = 'EXAMS HAVE BEGUN!';
+                return;
+            }
+            
+            // Calculate time units
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            // Update the dashboard countdown
+            document.getElementById('days').textContent = days;
+            document.getElementById('hours').textContent = hours;
+            document.getElementById('minutes').textContent = minutes;
+            document.getElementById('seconds').textContent = seconds;
+            
+            // Update the initial countdown screen
+            if (document.getElementById('initialCountdown')) {
+                document.getElementById('initialCountdown').textContent = 
+                    `${days}d ${hours}h ${minutes}m ${seconds}s left`;
+            }
+            
+            // Update scare text randomly
+            const scareSayings = [
+                "⏳ Time is slipping away!",
+                "🔥 Every second counts!",
+                "😱 Your exams are almost here!",
+                "💼 Only the prepared will pass!",
+                "⚖️ Justice favors the diligent!"
+            ];
+            
+            if (Math.random() < 0.01) {
+                document.getElementById('scareText').textContent = 
+                    scareSayings[Math.floor(Math.random() * scareSayings.length)];
+            }
+        }
+
+        function updateProgress() {
+            const totalSubjects = 25;
+            const completedSubjects = document.querySelectorAll('.subject-topic-checkbox:checked').length;
+            const percent = Math.round((completedSubjects / totalSubjects) * 100);
+            
+            document.getElementById("progressBar").style.width = percent + "%";
+            document.getElementById("progressText").textContent = `${completedSubjects}/${totalSubjects} Subjects (${percent}%) Completed`;
+            
+            // Update progress indicators on subject cards
+            document.querySelectorAll('.subject-card-enhanced').forEach(card => {
+                const checkboxes = card.querySelectorAll('.subject-topic-checkbox');
+                const completed = card.querySelectorAll('.subject-topic-checkbox:checked').length;
+                const total = checkboxes.length;
+                const progressElement = card.querySelector('.subject-card-progress');
+                if (progressElement) {
+                    progressElement.textContent = `${completed}/${total}`;
+                }
+            });
+            
+            // Update category progress
+            updateCategoryProgress('civil', ['civil1', 'civil2', 'civil3', 'civil4', 'civil5']);
+            updateCategoryProgress('criminal', ['criminal1', 'criminal2', 'criminal3', 'criminal4', 'criminal5']);
+            updateCategoryProgress('family', ['family1', 'family2', 'family3', 'family4', 'family5']);
+            updateCategoryProgress('corporate', ['corporate1', 'corporate2', 'corporate3', 'corporate4', 'corporate5']);
+            updateCategoryProgress('land', ['land1', 'land2', 'land3', 'land4', 'land5']);
+        }
+
+        function updateCategoryProgress(category, topicIds) {
+            let completed = 0;
+            topicIds.forEach(id => {
+                if (document.getElementById(id) && document.getElementById(id).checked) {
+                    completed++;
+                }
+            });
+            document.getElementById(`${category}Progress`).textContent = `${completed}/${topicIds.length} topics`;
+        }
+
+        function updateTodayAndUpcomingSessions() {
+            // This would be populated with actual study sessions
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        function populateSubjects() {
+            const subjects = [
+                "Civil Proceedings",
+                "Criminal Proceedings", 
+                "Family Law Practice",
+                "Corporate & Commercial Practice",
+                "Land Practice"
+            ];
+            
+            const select = document.getElementById("manualSubjects");
+            if (select) {
+                select.innerHTML = "";
+                
+                subjects.forEach(subject => {
+                    const option = document.createElement("option");
+                    option.value = subject;
+                    option.textContent = subject;
+                    select.appendChild(option);
+                });
+            }
+        }
+
+        function populateTopicSelector() {
+            const topics = [
+                { subject: "Civil Proceedings", topic: "Pleadings" },
+                { subject: "Civil Proceedings", topic: "Interlocutory Applications" },
+                { subject: "Civil Proceedings", topic: "Trials" },
+                { subject: "Civil Proceedings", topic: "Judgment & Appeals" },
+                { subject: "Civil Proceedings", topic: "Execution of Decrees" },
+                { subject: "Criminal Proceedings", topic: "Jurisdiction" },
+                { subject: "Criminal Proceedings", topic: "Charge & Information" },
+                { subject: "Criminal Proceedings", topic: "Bail & Remand" },
+                { subject: "Criminal Proceedings", topic: "Trial Process" },
+                { subject: "Criminal Proceedings", topic: "Sentencing & Appeals" },
+                { subject: "Family Law Practice", topic: "Marriage & Divorce" },
+                { subject: "Family Law Practice", topic: "Custody & Maintenance" },
+                { subject: "Family Law Practice", topic: "Adoption & Guardianship" },
+                { subject: "Family Law Practice", topic: "Matrimonial Property" },
+                { subject: "Family Law Practice", topic: "Domestic Violence" },
+                { subject: "Corporate & Commercial Practice", topic: "Company Formation" },
+                { subject: "Corporate & Commercial Practice", topic: "Contracts" },
+                { subject: "Corporate & Commercial Practice", topic: "Insolvency" },
+                { subject: "Corporate & Commercial Practice", topic: "Mergers & Acquisitions" },
+                { subject: "Corporate & Commercial Practice", topic: "Taxation" },
+                { subject: "Land Practice", topic: "Land Registration" },
+                { subject: "Land Practice", topic: "Conveyancing" },
+                { subject: "Land Practice", topic: "Mortgages" },
+                { subject: "Land Practice", topic: "Leases" },
+                { subject: "Land Practice", topic: "Dispute Resolution" }
+            ];
+            
+            const container = document.getElementById("topicSelector");
+            if (container) {
+                container.innerHTML = "";
+                
+                // Group topics by subject
+                const groupedTopics = {};
+                topics.forEach(item => {
+                    if (!groupedTopics[item.subject]) {
+                        groupedTopics[item.subject] = [];
+                    }
+                    groupedTopics[item.subject].push(item.topic);
+                });
+                
+                // Create checkboxes for each topic
+                for (const subject in groupedTopics) {
+                    const subjectHeader = document.createElement("div");
+                    subjectHeader.className = "form-label";
+                    subjectHeader.textContent = subject;
+                    container.appendChild(subjectHeader);
+                    
+                    groupedTopics[subject].forEach(topic => {
+                        const topicItem = document.createElement("div");
+                        topicItem.className = "topic-item";
+                        
+                        const checkbox = document.createElement("input");
+                        checkbox.type = "checkbox";
+                        checkbox.className = "topic-checkbox";
+                        checkbox.id = `topic-${subject}-${topic.replace(/\s+/g, '-')}`;
+                        checkbox.value = `${subject} - ${topic}`;
+                        
+                        const label = document.createElement("label");
+                        label.className = "topic-label";
+                        label.htmlFor = checkbox.id;
+                        label.textContent = topic;
+                        
+                        topicItem.appendChild(checkbox);
+                        topicItem.appendChild(label);
+                        container.appendChild(topicItem);
+                    });
+                }
+            }
+        }
+
+        function addToPlan() {
+            const date = document.getElementById("manualDate").value;
+            const startTime = document.getElementById("startTime").value;
+            const endTime = document.getElementById("endTime").value;
+            
+            // Get selected topics
+            const selectedTopics = [];
+            document.querySelectorAll('.topic-checkbox:checked').forEach(checkbox => {
+                selectedTopics.push(checkbox.value);
+            });
+            
+            if (selectedTopics.length === 0) {
+                alert('Please select at least one topic to study.');
+                return;
+            }
+            
+            // Save to localStorage (in a real app, this would be saved to a database)
+            let studyPlan = JSON.parse(localStorage.getItem('studyPlan') || '[]');
+            
+            selectedTopics.forEach(topic => {
+                studyPlan.push({
+                    date: date,
+                    startTime: startTime,
+                    endTime: endTime,
+                    topic: topic,
+                    completed: false
+                });
+            });
+            
+            localStorage.setItem('studyPlan', JSON.stringify(studyPlan));
+            
+            alert(`Added ${selectedTopics.length} study session(s) to your plan!`);
+            
+            // Update the schedule views
+            generateWeeklyView();
+            generateCalendarView();
+            generateListView();
+        }
+
+        function generateSchedule() {
+            // This would generate an automatic schedule based on topics and available time
+            alert('Schedule generation feature would be implemented here!');
+        }
+
+        function generateWeeklyView() {
+            const timetableBody = document.getElementById("timetableBody");
+            if (timetableBody) {
+                timetableBody.innerHTML = "";
+                
+                // Create time slots from 8 AM to 8 PM
+                for (let hour = 8; hour <= 20; hour++) {
+                    const row = document.createElement("tr");
+                    
+                    // Time cell
+                    const timeCell = document.createElement("td");
+                    timeCell.textContent = `${hour}:00 - ${hour+1}:00`;
+                    row.appendChild(timeCell);
+                    
+                    // Day cells
+                    for (let day = 0; day < 7; day++) {
+                        const dayCell = document.createElement("td");
+                        
+                        // In a real app, this would check for scheduled sessions
+                        // For demo purposes, we'll add some sample sessions
+                        if (Math.random() > 0.7) {
+                            const subjects = ['Civil', 'Criminal', 'Family', 'Corporate', 'Land'];
+                            const subject = subjects[Math.floor(Math.random() * subjects.length)];
+                            
+                            const sessionBlock = document.createElement("div");
+                            sessionBlock.className = `session-block session-${subject.toLowerCase()}`;
+                            sessionBlock.textContent = `${subject} Law`;
+                            
+                            dayCell.appendChild(sessionBlock);
+                        }
+                        
+                        row.appendChild(dayCell);
+                    }
+                    
+                    timetableBody.appendChild(row);
+                }
+            }
+        }
+
+        function generateCalendarView() {
+            const calendarContainer = document.getElementById("calendarContainer");
+            if (calendarContainer) {
+                calendarContainer.innerHTML = "";
+                
+                // Get current date
+                const now = new Date();
+                const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+                const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                
+                // Add day headers
+                const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                daysOfWeek.forEach(day => {
+                    const dayHeader = document.createElement("div");
+                    dayHeader.className = "calendar-day-header";
+                    dayHeader.textContent = day;
+                    calendarContainer.appendChild(dayHeader);
+                });
+                
+                // Add empty cells for days before the first day of the month
+                for (let i = 0; i < firstDay.getDay(); i++) {
+                    const emptyDay = document.createElement("div");
+                    emptyDay.className = "calendar-day";
+                    calendarContainer.appendChild(emptyDay);
+                }
+                
+                // Add days of the month
+                for (let day = 1; day <= lastDay.getDate(); day++) {
+                    const dayElement = document.createElement("div");
+                    dayElement.className = "calendar-day";
+                    
+                    const dayHeader = document.createElement("div");
+                    dayHeader.className = "calendar-day-header";
+                    dayHeader.textContent = day;
+                    dayElement.appendChild(dayHeader);
+                    
+                    // In a real app, this would show sessions for this day
+                    if (Math.random() > 0.7) {
+                        const sessionInfo = document.createElement("div");
+                        sessionInfo.className = "session-block session-civil";
+                        sessionInfo.textContent = "Civil Law";
+                        dayElement.appendChild(sessionInfo);
+                    }
+                    
+                    calendarContainer.appendChild(dayElement);
+                }
+            }
+        }
+
+        function generateListView() {
+            const listContainer = document.getElementById("listContainer");
+            if (listContainer) {
+                listContainer.innerHTML = "";
+                
+                // Sample data - in a real app, this would come from the study plan
+                const sampleSessions = [
+                    { date: "2023-10-15", time: "09:00 - 11:00", topic: "Civil Proceedings - Pleadings" },
+                    { date: "2023-10-16", time: "14:00 - 16:00", topic: "Criminal Proceedings - Jurisdiction" },
+                    { date: "2023-10-17", time: "10:00 - 12:00", topic: "Family Law Practice - Marriage & Divorce" },
+                    { date: "2023-10-18", time: "15:00 - 17:00", topic: "Corporate & Commercial Practice - Company Formation" },
+                    { date: "2023-10-19", time: "11:00 - 13:00", topic: "Land Practice - Land Registration" }
+                ];
+                
+                sampleSessions.forEach(session => {
+                    const listItem = document.createElement("div");
+                    listItem.className = "list-item";
+                    
+                    const dateElement = document.createElement("div");
+                    dateElement.className = "list-item-date";
+                    dateElement.textContent = new Date(session.date).toLocaleDateString();
+                    listItem.appendChild(dateElement);
+                    
+                    const contentElement = document.createElement("div");
+                    contentElement.className = "list-item-content";
+                    contentElement.innerHTML = `<strong>${session.topic}</strong><br>${session.time}`;
+                    listItem.appendChild(contentElement);
+                    
+                    const actionsElement = document.createElement("div");
+                    actionsElement.className = "list-item-actions";
+                    actionsElement.innerHTML = `
+                        <button class="btn btn-success btn-sm"><i class="fas fa-check"></i></button>
+                        <button class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                    `;
+                    listItem.appendChild(actionsElement);
+                    
+                    listContainer.appendChild(listItem);
+                });
+            }
+        }
+
+        function clearStudyPlan() {
+            if (confirm("Are you sure you want to clear your entire study plan?")) {
+                localStorage.removeItem('studyPlan');
+                alert('Study plan cleared!');
+                
+                // Update the schedule views
+                generateWeeklyView();
+                generateCalendarView();
+                generateListView();
+            }
+        }
+
+        function connectTelegram() {
+            const statusElement = document.getElementById('connectionStatus');
+            statusElement.innerHTML = '<i class="fas fa-sync-alt fa-spin mr-1"></i> Connecting...';
+            
+            // Simulate connection
+            setTimeout(() => {
+                statusElement.innerHTML = '<i class="fas fa-check-circle mr-1"></i> Connected';
+                statusElement.className = 'connection-status status-connected';
+                document.getElementById('syncStatus').classList.remove('hidden');
+                
+                alert('Successfully connected to Telegram!');
+            }, 2000);
+        }
+
+        function syncToTelegram() {
+            const syncStatus = document.getElementById('syncStatus');
+            syncStatus.innerHTML = '<i class="fas fa-sync-alt fa-spin mr-1"></i> Syncing...';
+            syncStatus.classList.add('syncing');
+            
+            // Simulate sync
+            setTimeout(() => {
+                syncStatus.innerHTML = '<i class="fas fa-check-circle mr-1"></i> Last sync: Just now';
+                syncStatus.classList.remove('syncing');
+                syncStatus.classList.add('synced');
+                
+                alert('Data successfully synced to Telegram!');
+            }, 1500);
+        }
+
+        function handleLogout() {
+            if (confirm("Are you sure you want to logout?")) {
+                document.getElementById('appContainer').classList.add('hidden');
+                document.getElementById('countdownScreen').classList.remove('hidden');
+            }
+        }
+
+        function markAllComplete() {
+            if (confirm("Are you sure you want to mark all subjects as complete?")) {
+                document.querySelectorAll('.subject-topic-checkbox').forEach(checkbox => {
+                    checkbox.checked = true;
+                });
+                updateProgress();
+                alert('All subjects marked as complete!');
+            }
+        }
+
+        function resetProgress() {
+            if (confirm("Are you sure you want to reset all progress?")) {
+                document.querySelectorAll('.subject-topic-checkbox').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                updateProgress();
+                alert('Progress reset successfully!');
+            }
+        }
+    </script>
+</body>
+</html>
